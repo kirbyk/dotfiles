@@ -107,7 +107,7 @@ step "Adding the Karabiner key remaps"
   "$HOME/.config/karabiner/karabiner.json"
 
 step "Opening apps that need permissions or a sign-in"
-for app in Karabiner-Elements Tailscale 1Password Rectangle Raycast MonitorControl; do
+for app in Karabiner-Elements Tailscale 1Password Rectangle Raycast MonitorControl "Wispr Flow"; do
   # By path: right after an install, macOS may not know the app by name yet.
   open "/Applications/$app.app" || true
 done
@@ -115,6 +115,7 @@ done
 cat <<'DONE'
 
 Done. A few things macOS won't let a script do:
+  (If macOS says an app was downloaded from the internet, click Open.)
   1. Approve Karabiner in System Settings:
      - General > Login Items & Extensions: allow its background items and
        its driver extension
@@ -129,6 +130,7 @@ Done. A few things macOS won't let a script do:
      Raycast's clipboard history.
   5. MonitorControl: turn it on under Accessibility too, so the keyboard's
      brightness keys control the external screen.
-  6. Log out and back in (or restart) for the mouse speed and key repeat
+  6. Wispr Flow: sign in, and allow the microphone and Accessibility.
+  7. Log out and back in (or restart) for the mouse speed and key repeat
      to take effect. Open a new terminal window for the new shell setup.
 DONE
