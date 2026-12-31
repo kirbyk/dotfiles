@@ -56,7 +56,7 @@ step "Applying macOS settings"
 /bin/bash "$MAC_DIR/defaults.sh"
 
 step "Opening apps that need permissions or a sign-in"
-for app in Karabiner-Elements Tailscale 1Password; do
+for app in Karabiner-Elements Tailscale 1Password Rectangle Raycast; do
   open -a "$app" || true
 done
 
@@ -71,5 +71,7 @@ Done. A few things macOS won't let a script do:
      Extensions > Network Extensions) and VPN configuration when
      asked, then sign in from the menu bar icon.
   3. 1Password: sign in.
-  4. Log out and back in (or restart) for the mouse speed to take effect.
+  4. Rectangle and Raycast: follow their first-run prompts. Rectangle needs
+     Privacy & Security > Accessibility to move windows.
+  5. Log out and back in (or restart) for the mouse speed to take effect.
 DONE
