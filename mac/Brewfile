@@ -1,0 +1,3 @@
+# Apps and tools for a new Mac. mac/setup.sh installs everything listed here.
+cask "google-chrome"
+cask "karabiner-elements"

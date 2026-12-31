@@ -1,0 +1,69 @@
+#!/bin/bash
+# Sets up a new Mac. Safe to re-run. See the README for the one-line install.
+set -euo pipefail
+
+REPO="https://github.com/kirbyk/dotfiles.git"
+BRANCH="${DOTFILES_BRANCH:-master}"
+DOTFILES="$HOME/.dotfiles"
+
+step() { printf '\n==> %s\n' "$*"; }
+
+if [ "$(uname -s)" != "Darwin" ]; then
+  echo "This script only runs on macOS." >&2
+  exit 1
+fi
+
+find_brew() {
+  local b
+  for b in /opt/homebrew/bin/brew /usr/local/bin/brew; do
+    if [ -x "$b" ]; then echo "$b"; return 0; fi
+  done
+  return 1
+}
+
+if ! BREW="$(find_brew)"; then
+  step "Installing Homebrew (this also installs Apple's command line tools)"
+  installer="$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+  /bin/bash -c "$installer"
+  BREW="$(find_brew)"
+fi
+eval "$("$BREW" shellenv)"
+
+# Put brew on the PATH in new terminals.
+if ! grep -qs 'brew shellenv' "$HOME/.zprofile"; then
+  printf '\neval "$(%s shellenv)"\n' "$BREW" >> "$HOME/.zprofile"
+fi
+
+# Run from a checkout: use it. Run through curl: get one first.
+self="${BASH_SOURCE[0]:-}"
+if [ -n "$self" ] && [ -f "$(dirname "$self")/Brewfile" ]; then
+  MAC_DIR="$(cd "$(dirname "$self")" && pwd)"
+else
+  if [ -d "$DOTFILES/.git" ]; then
+    step "Updating $DOTFILES"
+    git -C "$DOTFILES" pull --ff-only || echo "Could not update; using the copy that is there."
+  else
+    step "Cloning dotfiles to $DOTFILES"
+    git clone --branch "$BRANCH" "$REPO" "$DOTFILES"
+  fi
+  MAC_DIR="$DOTFILES/mac"
+fi
+
+step "Installing apps"
+brew bundle --file="$MAC_DIR/Brewfile"
+
+step "Applying macOS settings"
+/bin/bash "$MAC_DIR/defaults.sh"
+
+step "Opening Karabiner-Elements so macOS asks for its permissions"
+open -a Karabiner-Elements || true
+
+cat <<'DONE'
+
+Done. Two things macOS won't let a script do:
+  1. Approve Karabiner in System Settings:
+     - General > Login Items & Extensions: allow its background items and
+       its driver extension
+     - Privacy & Security > Accessibility: turn it on
+  2. Log out and back in (or restart) for the mouse speed to take effect.
+DONE
