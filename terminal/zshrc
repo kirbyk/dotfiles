@@ -1,0 +1,63 @@
+# Shared zsh config. ~/.zshrc loads this file, so settings for one Mac only
+# (and anything secret, since this repo is public) go in ~/.zshrc instead.
+
+dotfiles_terminal="${${(%):-%x}:A:h}"
+
+# Homebrew. Login shells get this from ~/.zprofile; this covers the rest.
+if [[ -z "$HOMEBREW_PREFIX" ]]; then
+  for brew_bin in /opt/homebrew/bin/brew /usr/local/bin/brew; do
+    if [[ -x "$brew_bin" ]]; then eval "$("$brew_bin" shellenv)"; break; fi
+  done
+  unset brew_bin
+fi
+
+export EDITOR=vim
+
+# History: shared between windows. Start a command with a space to keep it out.
+HISTFILE="$HOME/.zsh_history"
+HISTSIZE=100000
+SAVEHIST=100000
+setopt SHARE_HISTORY HIST_IGNORE_SPACE HIST_IGNORE_ALL_DUPS
+
+# Tab completion, case-insensitive, with a menu to move through.
+fpath=("$HOMEBREW_PREFIX/share/zsh/site-functions" $fpath)
+autoload -Uz compinit && compinit -i
+zstyle ':completion:*' menu select
+zstyle ':completion:*' matcher-list 'm:{a-zA-Z}={A-Za-z}'
+
+# Vim keys on the command line. This must come before fzf adds its own keys.
+bindkey -v
+KEYTIMEOUT=10
+bindkey '^?' backward-delete-char
+
+# Up and down search history for what's already typed.
+autoload -Uz up-line-or-beginning-search down-line-or-beginning-search
+zle -N up-line-or-beginning-search
+zle -N down-line-or-beginning-search
+bindkey '^[[A' up-line-or-beginning-search
+bindkey '^[OA' up-line-or-beginning-search
+bindkey '^[[B' down-line-or-beginning-search
+bindkey '^[OB' down-line-or-beginning-search
+
+# Colored ls output.
+export CLICOLOR=1
+
+# fzf: Ctrl+R searches history, Ctrl+T finds files.
+(( $+commands[fzf] )) && source <(fzf --zsh)
+
+# zoxide: "z proj" jumps to a folder you've visited; "zi" picks from a list.
+(( $+commands[zoxide] )) && eval "$(zoxide init zsh)"
+
+# Prompt. A ~/.config/starship.toml on this Mac wins over the shared one.
+if (( $+commands[starship] )); then
+  [[ -f "$HOME/.config/starship.toml" ]] || export STARSHIP_CONFIG="$dotfiles_terminal/starship.toml"
+  eval "$(starship init zsh)"
+fi
+
+# Grey suggestions as you type (right arrow accepts), and command coloring.
+# Syntax highlighting has to load last.
+for plugin in zsh-autosuggestions zsh-syntax-highlighting; do
+  plugin="$HOMEBREW_PREFIX/share/$plugin/$plugin.zsh"
+  [[ -r "$plugin" ]] && source "$plugin"
+done
+unset plugin dotfiles_terminal

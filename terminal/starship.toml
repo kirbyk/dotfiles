@@ -1,0 +1,6 @@
+# Plain symbols, so the prompt works without installing a special font.
+[git_branch]
+symbol = ""
+
+[nodejs]
+symbol = "node "

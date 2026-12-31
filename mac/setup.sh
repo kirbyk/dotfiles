@@ -64,8 +64,38 @@ else
   MAC_DIR="$DOTFILES/mac"
 fi
 
-step "Installing apps"
+step "Installing apps and tools"
 brew bundle --file="$MAC_DIR/Brewfile"
+
+step "Setting up the terminal"
+# ~/.zshrc and ~/.vimrc stay ordinary files that load the shared config, so
+# whatever is already in them is kept.
+TERMINAL_DIR="$(cd "$MAC_DIR/.." && pwd)/terminal"
+load_from() { # <file in $HOME> <shared file>
+  local rc="$HOME/$1" line="source $TERMINAL_DIR/$2" kept
+  if [ -L "$rc" ] && [ ! -e "$rc" ]; then
+    mv "$rc" "$rc.backup-$(date +%Y%m%d%H%M%S)"   # link to a deleted file
+  fi
+  if grep -qsxF "$line" "$rc"; then return 0; fi
+  if [ -f "$rc" ]; then
+    # Drop the line for a checkout that has since moved.
+    kept="$(grep -vE "^source .*/terminal/$2\$" "$rc" || true)"
+    printf '%s\n\n%s\n' "$line" "$kept" > "$rc"
+  else
+    printf '%s\n' "$line" > "$rc"
+  fi
+}
+load_from .zshrc zshrc
+load_from .vimrc vimrc
+
+login_shell="$(dscl . -read "/Users/$(id -un)" UserShell | awk '{print $2}')"
+if [ "${login_shell##*/}" != "zsh" ]; then
+  if [ -n "${SUDO_ASKPASS:-}" ]; then
+    sudo -A chsh -s /bin/zsh "$(id -un)"
+  else
+    sudo chsh -s /bin/zsh "$(id -un)"
+  fi
+fi
 
 step "Applying macOS settings"
 /bin/bash "$MAC_DIR/defaults.sh"
@@ -100,5 +130,5 @@ Done. A few things macOS won't let a script do:
   5. MonitorControl: turn it on under Accessibility too, so the keyboard's
      brightness keys control the external screen.
   6. Log out and back in (or restart) for the mouse speed and key repeat
-     to take effect.
+     to take effect. Open a new terminal window for the new shell setup.
 DONE

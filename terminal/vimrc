@@ -1,0 +1,88 @@
+" Shared vim config. ~/.vimrc loads this file, so settings for one Mac only go
+" there. No plugin manager: everything here ships with vim or fzf.
+
+set nocompatible
+filetype plugin indent on
+syntax enable
+
+" Colors
+set background=dark
+silent! colorscheme habamax
+set colorcolumn=80              " mark 80 characters
+
+" Line numbers: relative while moving around, absolute while typing
+set number relativenumber
+augroup numbertoggle
+  autocmd!
+  autocmd InsertLeave,WinEnter,FocusGained * if &number | set relativenumber | endif
+  autocmd InsertEnter,WinLeave,FocusLost * if &number | set norelativenumber | endif
+augroup END
+
+" Editing
+set autoindent
+set backspace=indent,eol,start
+set clipboard=unnamed           " yank and paste with the system clipboard
+set directory-=.                " no swapfiles in the current directory
+set expandtab                   " spaces, 2 at a time
+set shiftwidth=2
+set softtabstop=2
+set mouse=a
+set ttimeout ttimeoutlen=50     " leave insert mode without a delay
+
+" Search
+set ignorecase
+set smartcase                   " match case only if you type a capital
+set incsearch
+
+" Display
+set laststatus=2
+set ruler
+set scrolloff=3
+set splitbelow
+set splitright
+set wildmenu
+set wildmode=longest:full,full
+
+" Thin cursor in insert mode, block otherwise
+let &t_SI = "\e[6 q"
+let &t_EI = "\e[2 q"
+
+" gcc comments a line, gc comments a selection
+silent! packadd comment
+
+" ------------------------------- shortcuts -------------------------------
+
+let mapleader = ','
+
+" No arrow keys
+for s:key in ['<Up>', '<Down>', '<Left>', '<Right>']
+  execute 'noremap' s:key '<Nop>'
+  execute 'inoremap' s:key '<Nop>'
+endfor
+
+" Ctrl+H/J/K/L moves between splits
+nnoremap <C-J> <C-W><C-J>
+nnoremap <C-K> <C-W><C-K>
+nnoremap <C-L> <C-W><C-L>
+nnoremap <C-H> <C-W><C-H>
+
+" Ctrl+P finds files with fzf
+for s:fzf in ['/opt/homebrew/opt/fzf', '/usr/local/opt/fzf']
+  if isdirectory(s:fzf)
+    execute 'set runtimepath+=' . s:fzf
+    nnoremap <C-P> :FZF<CR>
+    break
+  endif
+endfor
+
+" :W, :Q and :Wq work like :w, :q and :wq
+cnoreabbrev <expr> W ((getcmdtype() is# ':' && getcmdline() is# 'W')?('w'):('W'))
+cnoreabbrev <expr> Q ((getcmdtype() is# ':' && getcmdline() is# 'Q')?('q'):('Q'))
+cnoreabbrev <expr> Wq ((getcmdtype() is# ':' && getcmdline() is# 'Wq')?('wq'):('Wq'))
+
+" ,W strips trailing spaces; ,cs copies the current filename
+nnoremap <leader>W :%s/\s\+$//e<CR>:let @/=''<CR>
+nnoremap <leader>cs :let @*=expand('%')<CR>
+
+" :w!! saves a file that needs root
+cnoremap w!! w !sudo tee % > /dev/null

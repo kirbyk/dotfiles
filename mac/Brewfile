@@ -6,3 +6,12 @@ cask "1password"
 cask "rectangle"
 cask "raycast"
 cask "monitorcontrol"
+
+# Terminal. Rex is the terminal app and the tmux replacement in one.
+cask "rex-app"
+brew "vim"
+brew "starship"
+brew "fzf"
+brew "zoxide"
+brew "zsh-autosuggestions"
+brew "zsh-syntax-highlighting"
