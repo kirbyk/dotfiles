@@ -9,6 +9,43 @@
                     "to": [{ "key_code": "escape" }]
                 }
             ],
+            "complex_modifications": {
+                "rules": [
+                    {
+                        "description": "Command+; opens Raycast clipboard history (Karabiner sees physical keys, so Dvorak needs its own entry)",
+                        "manipulators": [
+                            {
+                                "type": "basic",
+                                "from": {
+                                    "key_code": "semicolon",
+                                    "modifiers": { "mandatory": ["command"], "optional": ["caps_lock"] }
+                                },
+                                "to": [{ "shell_command": "/usr/bin/open 'raycast://extensions/raycast/clipboard-history/clipboard-history'" }],
+                                "conditions": [
+                                    {
+                                        "type": "input_source_unless",
+                                        "input_sources": [{ "input_source_id": "^com\\.apple\\.keylayout\\.Dvorak$" }]
+                                    }
+                                ]
+                            },
+                            {
+                                "type": "basic",
+                                "from": {
+                                    "key_code": "z",
+                                    "modifiers": { "mandatory": ["command"], "optional": ["caps_lock"] }
+                                },
+                                "to": [{ "shell_command": "/usr/bin/open 'raycast://extensions/raycast/clipboard-history/clipboard-history'" }],
+                                "conditions": [
+                                    {
+                                        "type": "input_source_if",
+                                        "input_sources": [{ "input_source_id": "^com\\.apple\\.keylayout\\.Dvorak$" }]
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                ]
+            },
             "virtual_hid_keyboard": { "keyboard_type_v2": "ansi" }
         }
     ]

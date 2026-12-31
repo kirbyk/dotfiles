@@ -100,6 +100,8 @@ Done. A few things macOS won't let a script do:
   3. 1Password: sign in.
   4. Rectangle and Raycast: follow their first-run prompts. Rectangle needs
      Privacy & Security > Accessibility to move windows.
+     Press Command+; once and choose "Always Open Command" to let it open
+     Raycast's clipboard history.
   5. MonitorControl: turn it on under Accessibility too, so the keyboard's
      brightness keys control the external screen.
   6. Log out and back in (or restart) for the mouse speed and key repeat
