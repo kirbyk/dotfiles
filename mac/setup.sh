@@ -67,7 +67,8 @@ Done. A few things macOS won't let a script do:
      - General > Login Items & Extensions: allow its background items and
        its driver extension
      - Privacy & Security > Accessibility: turn it on
-  2. Tailscale: allow its system extension and VPN configuration when
+  2. Tailscale: allow its network extension (General > Login Items &
+     Extensions > Network Extensions) and VPN configuration when
      asked, then sign in from the menu bar icon.
   3. 1Password: sign in.
   4. Log out and back in (or restart) for the mouse speed to take effect.
