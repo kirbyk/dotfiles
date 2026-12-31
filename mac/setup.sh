@@ -28,6 +28,10 @@ ASKPASS
   export SUDO_ASKPASS="$askpass_dir/askpass" NONINTERACTIVE=1
 fi
 
+as_root() {
+  if [ -n "${SUDO_ASKPASS:-}" ]; then sudo -A "$@"; else sudo "$@"; fi
+}
+
 find_brew() {
   local b
   for b in /opt/homebrew/bin/brew /usr/local/bin/brew; do
@@ -90,15 +94,19 @@ load_from .vimrc vimrc
 
 login_shell="$(dscl . -read "/Users/$(id -un)" UserShell | awk '{print $2}')"
 if [ "${login_shell##*/}" != "zsh" ]; then
-  if [ -n "${SUDO_ASKPASS:-}" ]; then
-    sudo -A chsh -s /bin/zsh "$(id -un)"
-  else
-    sudo chsh -s /bin/zsh "$(id -un)"
-  fi
+  as_root chsh -s /bin/zsh "$(id -un)"
 fi
 
 step "Applying macOS settings"
 /bin/bash "$MAC_DIR/defaults.sh"
+
+# Desktops (no battery) never go to sleep by themselves, so work keeps running
+# with the display off. The display still turns off as usual.
+if ! pmset -g batt | grep -q InternalBattery; then
+  if [ "$(pmset -g custom | awk '$1 == "sleep" {print $2; exit}')" != "0" ]; then
+    as_root pmset -a sleep 0
+  fi
+fi
 
 step "Adding the Karabiner key remaps"
 # Merged in, so anything set in the Karabiner app stays. /usr/bin/python3 comes
@@ -107,7 +115,7 @@ step "Adding the Karabiner key remaps"
   "$HOME/.config/karabiner/karabiner.json"
 
 step "Opening apps that need permissions or a sign-in"
-for app in Karabiner-Elements Tailscale 1Password Rectangle Raycast MonitorControl; do
+for app in Karabiner-Elements Tailscale 1Password Rectangle Raycast MonitorControl "Wispr Flow"; do
   # By path: right after an install, macOS may not know the app by name yet.
   open "/Applications/$app.app" || true
 done
@@ -129,6 +137,7 @@ Done. A few things macOS won't let a script do:
      Raycast's clipboard history.
   5. MonitorControl: turn it on under Accessibility too, so the keyboard's
      brightness keys control the external screen.
-  6. Log out and back in (or restart) for the mouse speed and key repeat
+  6. Wispr Flow: sign in, and allow the microphone and Accessibility.
+  7. Log out and back in (or restart) for the mouse speed and key repeat
      to take effect. Open a new terminal window for the new shell setup.
 DONE

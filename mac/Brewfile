@@ -6,6 +6,7 @@ cask "1password"
 cask "rectangle"
 cask "raycast"
 cask "monitorcontrol"
+cask "wispr-flow"
 
 # Terminal. Rex is the terminal app and the tmux replacement in one.
 cask "rex-app"
