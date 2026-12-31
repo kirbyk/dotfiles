@@ -102,8 +102,8 @@ step "Applying macOS settings"
 
 # Desktops (no battery) never go to sleep by themselves, so work keeps running
 # with the display off. The display still turns off as usual.
-if ! pmset -g batt | grep -q InternalBattery; then
-  if [ "$(pmset -g custom | awk '$1 == "sleep" {print $2; exit}')" != "0" ]; then
+if ! pmset -g batt | grep InternalBattery >/dev/null; then
+  if [ "$(pmset -g custom | awk '$1 == "sleep" {v = $2} END {print v}')" != "0" ]; then
     as_root pmset -a sleep 0
   fi
 fi
