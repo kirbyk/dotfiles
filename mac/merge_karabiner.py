@@ -29,10 +29,27 @@ def upsert(items, new, key):
     items.append(new)
 
 
-def merge(source, target):
-    src, dst = selected(source), selected(target)
+def merge_remaps(src, dst):
     for remap in src.get("simple_modifications", []):
         upsert(dst.setdefault("simple_modifications", []), remap, "from")
+
+
+def same_device(a, b):
+    ids = ("vendor_id", "product_id", "is_keyboard")
+    a, b = a.get("identifiers", {}), b.get("identifiers", {})
+    return all(a.get(k) == b.get(k) for k in ids)
+
+
+def merge(source, target):
+    src, dst = selected(source), selected(target)
+    merge_remaps(src, dst)
+    for device in src.get("devices", []):
+        devices = dst.setdefault("devices", [])
+        match = next((d for d in devices if same_device(d, device)), None)
+        if match is None:
+            devices.append(device)
+        else:
+            merge_remaps(device, match)
     for rule in src.get("complex_modifications", {}).get("rules", []):
         rules = dst.setdefault("complex_modifications", {}).setdefault("rules", [])
         upsert(rules, rule, "description")

@@ -20,6 +20,7 @@ Changing the setup
 - macOS settings: edit `mac/defaults.sh`.
 - Key remaps: edit `mac/karabiner.json`. The setup adds these to whatever is
   already set in the Karabiner app. It never removes remaps.
+  The entry under `devices` swaps Command and Option on the Microsoft keyboard only.
 
 Then run `~/.dotfiles/mac/setup.sh`.
 
