@@ -55,15 +55,20 @@ brew bundle --file="$MAC_DIR/Brewfile"
 step "Applying macOS settings"
 /bin/bash "$MAC_DIR/defaults.sh"
 
-step "Opening Karabiner-Elements so macOS asks for its permissions"
-open -a Karabiner-Elements || true
+step "Opening apps that need permissions or a sign-in"
+for app in Karabiner-Elements Tailscale 1Password; do
+  open -a "$app" || true
+done
 
 cat <<'DONE'
 
-Done. Two things macOS won't let a script do:
+Done. A few things macOS won't let a script do:
   1. Approve Karabiner in System Settings:
      - General > Login Items & Extensions: allow its background items and
        its driver extension
      - Privacy & Security > Accessibility: turn it on
-  2. Log out and back in (or restart) for the mouse speed to take effect.
+  2. Tailscale: allow its system extension and VPN configuration when
+     asked, then sign in from the menu bar icon.
+  3. 1Password: sign in.
+  4. Log out and back in (or restart) for the mouse speed to take effect.
 DONE

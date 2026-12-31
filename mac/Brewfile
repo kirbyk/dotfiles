@@ -1,3 +1,5 @@
 # Apps and tools for a new Mac. mac/setup.sh installs everything listed here.
 cask "google-chrome"
 cask "karabiner-elements"
+cask "tailscale-app" # menu bar app; also adds the `tailscale` command
+cask "1password"
