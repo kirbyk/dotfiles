@@ -55,6 +55,17 @@ brew bundle --file="$MAC_DIR/Brewfile"
 step "Applying macOS settings"
 /bin/bash "$MAC_DIR/defaults.sh"
 
+step "Installing the Karabiner key remaps"
+# Copied, not linked: Karabiner doesn't notice changes to a linked file.
+karabiner="$HOME/.config/karabiner/karabiner.json"
+mkdir -p "$(dirname "$karabiner")"
+if ! cmp -s "$MAC_DIR/karabiner.json" "$karabiner"; then
+  if [ -f "$karabiner" ]; then
+    cp "$karabiner" "$karabiner.backup-$(date +%Y%m%d-%H%M%S)"
+  fi
+  cp "$MAC_DIR/karabiner.json" "$karabiner"
+fi
+
 step "Opening apps that need permissions or a sign-in"
 for app in Karabiner-Elements Tailscale 1Password Rectangle Raycast MonitorControl; do
   open -a "$app" || true

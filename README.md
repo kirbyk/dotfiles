@@ -18,6 +18,8 @@ Changing the setup
 ------------------
 - Apps: add a line to `mac/Brewfile`.
 - macOS settings: edit `mac/defaults.sh`.
+- Key remaps: edit `mac/karabiner.json`. Re-running the setup overwrites changes
+  made in the Karabiner app, after backing them up.
 
 Then run `~/.dotfiles/mac/setup.sh`.
 
