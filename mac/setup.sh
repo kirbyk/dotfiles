@@ -13,6 +13,21 @@ if [ "$(uname -s)" != "Darwin" ]; then
   exit 1
 fi
 
+# Without a terminal to type in (for example when Claude runs this), ask for the
+# Mac password in a macOS dialog. It goes straight to sudo and isn't stored.
+if [ ! -t 0 ] && [ -z "${SUDO_ASKPASS:-}" ]; then
+  askpass_dir="$(mktemp -d)"
+  trap 'rm -rf "$askpass_dir"' EXIT
+  cat > "$askpass_dir/askpass" <<'ASKPASS'
+#!/bin/bash
+exec /usr/bin/osascript \
+  -e 'display dialog "Mac setup needs your password to install apps." default answer "" with hidden answer with title "Mac setup"' \
+  -e 'text returned of result'
+ASKPASS
+  chmod 700 "$askpass_dir/askpass"
+  export SUDO_ASKPASS="$askpass_dir/askpass" NONINTERACTIVE=1
+fi
+
 find_brew() {
   local b
   for b in /opt/homebrew/bin/brew /usr/local/bin/brew; do
@@ -68,7 +83,8 @@ fi
 
 step "Opening apps that need permissions or a sign-in"
 for app in Karabiner-Elements Tailscale 1Password Rectangle Raycast MonitorControl; do
-  open -a "$app" || true
+  # By path: right after an install, macOS may not know the app by name yet.
+  open "/Applications/$app.app" || true
 done
 
 cat <<'DONE'
