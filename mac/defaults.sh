@@ -11,6 +11,11 @@ defaults write com.apple.dock show-recents -bool false
 defaults write com.apple.dock tilesize -int 16
 killall Dock 2>/dev/null || true
 
+# --- Menu bar ---
+# Show seconds in the clock. Control Center draws it and restarts by itself.
+defaults write com.apple.menuextra.clock ShowSeconds -bool true
+killall ControlCenter 2>/dev/null || true
+
 # --- Mouse ---
 # 3.0 is the top of the tracking speed slider. Needs a log out or restart.
 defaults write -g com.apple.mouse.scaling -float 3.0
