@@ -28,10 +28,6 @@ ASKPASS
   export SUDO_ASKPASS="$askpass_dir/askpass" NONINTERACTIVE=1
 fi
 
-as_root() {
-  if [ -n "${SUDO_ASKPASS:-}" ]; then sudo -A "$@"; else sudo "$@"; fi
-}
-
 find_brew() {
   local b
   for b in /opt/homebrew/bin/brew /usr/local/bin/brew; do
@@ -94,19 +90,15 @@ load_from .vimrc vimrc
 
 login_shell="$(dscl . -read "/Users/$(id -un)" UserShell | awk '{print $2}')"
 if [ "${login_shell##*/}" != "zsh" ]; then
-  as_root chsh -s /bin/zsh "$(id -un)"
+  if [ -n "${SUDO_ASKPASS:-}" ]; then
+    sudo -A chsh -s /bin/zsh "$(id -un)"
+  else
+    sudo chsh -s /bin/zsh "$(id -un)"
+  fi
 fi
 
 step "Applying macOS settings"
 /bin/bash "$MAC_DIR/defaults.sh"
-
-# Desktops (no battery) never go to sleep by themselves, so work keeps running
-# with the display off. This leaves the display's own timer alone.
-if ! pmset -g batt | grep InternalBattery >/dev/null; then
-  if [ "$(pmset -g custom | awk '$1 == "sleep" {v = $2} END {print v}')" != "0" ]; then
-    as_root pmset -a sleep 0
-  fi
-fi
 
 step "Adding the Karabiner key remaps"
 # Merged in, so anything set in the Karabiner app stays. /usr/bin/python3 comes
