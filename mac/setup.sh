@@ -101,7 +101,7 @@ step "Applying macOS settings"
 /bin/bash "$MAC_DIR/defaults.sh"
 
 # Desktops (no battery) never go to sleep by themselves, so work keeps running
-# with the display off. The display still turns off as usual.
+# with the display off. This leaves the display's own timer alone.
 if ! pmset -g batt | grep InternalBattery >/dev/null; then
   if [ "$(pmset -g custom | awk '$1 == "sleep" {v = $2} END {print v}')" != "0" ]; then
     as_root pmset -a sleep 0
@@ -123,6 +123,7 @@ done
 cat <<'DONE'
 
 Done. A few things macOS won't let a script do:
+  (If macOS says an app was downloaded from the internet, click Open.)
   1. Approve Karabiner in System Settings:
      - General > Login Items & Extensions: allow its background items and
        its driver extension
