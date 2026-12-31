@@ -1,22 +1,27 @@
 dotfiles
 ========
-These are my dotfiles.
+Sets up a new Mac: apps and macOS settings.
 
 New Mac setup
 -------------
-Paste this into Terminal. It installs Homebrew and the apps in `mac/Brewfile`,
-then applies the settings in `mac/defaults.sh`:
+Paste this into Terminal:
 
 ```bash
 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/kirbyk/dotfiles/master/mac/setup.sh)"
 ```
 
-To change the setup, edit those two files and re-run `~/.dotfiles/mac/setup.sh`.
+It installs Homebrew, then the apps in `mac/Brewfile`, then applies the
+settings in `mac/defaults.sh`. At the end it lists the permissions and sign-ins
+that need doing by hand. It is safe to re-run.
 
-Old installation (2025 and earlier, no longer works as is)
-----------------------------------------------------------
-```bash
-$ git clone https://github.com/kirbyk/dotfiles.git $HOME/.dotfiles
-$ cd $HOME/.dotfiles
-$ ruby install.rb
-```
+Changing the setup
+------------------
+- Apps: add a line to `mac/Brewfile`.
+- macOS settings: edit `mac/defaults.sh`.
+
+Then run `~/.dotfiles/mac/setup.sh`.
+
+Old setup
+---------
+The previous zsh, vim, tmux, git, iTerm and Hammerspoon config is in the
+history: https://github.com/kirbyk/dotfiles/tree/f314da4
